@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ece5d8">
+<title>Demo Room</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ece5d8;--card:#fbf8f1;--line:#d8cdb8;--text:#211c16;--dim:#6f6556;--hi:#f3ecdd}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font:15px/1.45 "Instrument Sans",system-ui,sans-serif;padding:0 16px 170px;min-height:100vh}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+h1,h2,h3{font-family:"Fraunces",Georgia,serif;line-height:1.1}
+.wrap{max-width:1100px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:22px 0 14px;border-bottom:3px double var(--text);margin-bottom:18px}
+header h1{font-size:44px;font-style:italic;letter-spacing:-.02em}
+.tools{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--text);color:var(--card);border-radius:8px;padding:9px 16px;font-weight:600;white-space:nowrap}
+.btn.ghost{background:none;color:var(--text);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:wait}
+.link{color:var(--dim);text-decoration:underline;font-size:13px}
+.banner{border:1px dashed var(--dim);border-radius:8px;padding:10px 14px;color:var(--dim);margin-bottom:16px;font-size:13px;display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+select{font:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{--c:var(--text);border:1px solid var(--line);border-radius:99px;padding:5px 11px;display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);background:var(--card)}
+.layout{display:grid;gap:20px}
+@media(min-width:860px){.layout{grid-template-columns:340px minmax(0,1fr);align-items:start}#back{display:none}}
+@media(max-width:859px){.layout:not(.open) #song,.layout.open #side{display:none}}
+h2{font-size:15px;font-weight:600;font-style:italic;color:var(--dim);margin:18px 0 6px}
+.row-item{--c:#000;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border-radius:10px;border:1px solid transparent;border-bottom-color:var(--line)}
+.row-item.sel{background:var(--card);border-color:var(--text)}
+.open-song{text-align:left;min-width:0}
+.open-song>b{display:block;font:600 17px "Fraunces",Georgia,serif;overflow-wrap:anywhere}
+.play{width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;flex:none}
+.play svg{width:17px;height:17px;fill:currentColor}
+.by{font-size:13px;color:var(--dim)}
+.by b{font-weight:600}
+.badge{font-size:12px;border-radius:99px;padding:2px 8px;background:#ffe27a;white-space:nowrap}
+.sheet{--c:#000;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,4vw,30px);box-shadow:0 8px 24px #4a3a1a14}
+.sheet-head{display:flex;gap:16px;align-items:center}
+.sheet-head .play{width:56px;height:56px}
+.sheet h3{font-size:30px;overflow-wrap:anywhere}
+.meta{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--dim);margin-top:6px;flex-wrap:wrap}
+.wave{height:76px;display:flex;align-items:center;gap:2px;cursor:pointer;touch-action:pan-y;margin-top:18px}
+.wave span{flex:1;min-width:0;background:var(--line);border-radius:2px}
+.wave span.p{background:var(--c)}
+.note{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:14px;padding:10px 14px;background:var(--hi);border-radius:8px}
+.section{display:flex;justify-content:space-between;align-items:baseline;margin:28px 0 10px;border-bottom:1px solid var(--text);padding-bottom:6px;gap:10px}
+.section h4{font:600 20px "Fraunces",Georgia,serif}
+.line{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:4px 0}
+.line .n{font-size:11px;color:var(--dim);text-align:right}
+.line .txt{font:17px/1.5 "Fraunces",Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere;min-height:1.5em}
+.line.flag .txt{background:linear-gradient(transparent 60%,#ffe27a 60%);justify-self:start}
+.line .link{opacity:.75}
+.sugg{--c:#000;margin:4px 0 10px 36px;border-left:3px solid var(--c);background:var(--hi);border-radius:0 8px 8px 0;padding:10px 12px;overflow-wrap:anywhere}
+.sugg del{color:var(--dim)}
+.sugg ins{display:block;text-decoration:none;font:600 17px "Fraunces",Georgia,serif}
+.inline{margin:4px 0 12px 36px;display:grid;gap:8px}
+.actions{display:flex;justify-content:flex-end;gap:12px;align-items:center;flex-wrap:wrap}
+.comment{padding:9px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.stamp{font-size:12px;font-weight:600;background:var(--text);color:var(--card);border-radius:5px;padding:1px 7px;margin-right:6px}
+.empty{color:var(--dim);padding:20px 0}
+#player{--c:#000;position:fixed;left:0;right:0;bottom:0;background:#211c16;color:#fbf8f1;border-top:4px solid var(--c);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+#player .row{display:flex;align-items:center;gap:12px;max-width:1100px;margin:0 auto}
+#player .info{flex:1;min-width:0}
+#player .info div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#player .by{color:#c9bfac}
+.skip{font-size:20px;padding:6px}
+#clock{font-size:12px;font-variant-numeric:tabular-nums}
+#seek{display:block;width:100%;max-width:1100px;margin:6px auto 0;accent-color:#fbf8f1}
+dialog{margin:auto;width:min(460px,calc(100% - 32px));background:var(--card);color:var(--text);border:1px solid var(--text);border-radius:14px;padding:22px}
+dialog::backdrop{background:#211c16aa}
+form.stack{display:grid;gap:12px}
+label{display:grid;gap:5px;font-size:13px;color:var(--dim)}
+input:not([type=range]):not([type=checkbox]),textarea{background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;font-size:16px}
+fieldset{border:0}legend{font-size:13px;color:var(--dim);margin-bottom:6px}
+.err{color:#b91c1c;font-size:13px}
+#login{max-width:340px;margin:18vh auto}
+#login h1{font-size:56px;font-style:italic;margin-bottom:6px}
+.tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{padding:8px 14px;font-weight:600;color:var(--dim);border-bottom:3px solid transparent}
+.tabs button[aria-current]{color:var(--text);border-color:var(--text)}
+.panel{max-width:720px;margin:0 auto}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+select{max-width:100%}
+.facts select,#upload select,.panel select{padding:9px;border-radius:8px;width:100%;background:#fff}
+.task{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.task input{margin-top:4px;width:18px;height:18px;flex:none}
+.task div{flex:1;min-width:0}
+.task.done b{text-decoration:line-through;color:var(--dim)}
+.entry{background:var(--hi);border-radius:8px;padding:12px 14px;margin-bottom:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.big{font:600 72px "Fraunces",Georgia,serif;text-align:center;margin:10px 0}
+.big small{font-size:18px;color:var(--dim)}
+#bpm{width:100%;accent-color:var(--text)}
+.cl{display:flex;flex-wrap:wrap;align-items:flex-end;font:17px/1.5 "Fraunces",Georgia,serif;min-width:0}
+.seg{display:inline-flex;flex-direction:column;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+.seg b{font:700 14px/1.2 "Instrument Sans",system-ui,sans-serif;color:#b4400c;padding-right:8px;min-height:1.2em}
+.cl.plain b{display:none}
+.line.flag .cl{background:#fff2b8}
+del .cl,ins{text-decoration-color:inherit}
+ins .cl{font-weight:600}
+.analysis{background:var(--hi);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.analysis li{list-style:none;display:grid;grid-template-columns:64px 62px minmax(0,1fr);gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:14px}
+.analysis li.hot{background:#ffe9a8}
+.placer{position:sticky;top:0;z-index:2;background:var(--card);padding:10px 0;border-bottom:1px solid var(--line)}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tapline{display:flex;flex-wrap:wrap;align-items:flex-end;margin:6px 0 14px;font:20px/1.4 "Fraunces",Georgia,serif}
+.word{display:inline-flex;align-items:flex-end}
+.ch{position:relative;display:inline-flex;padding-top:24px}
+.ch button{padding:2px 1px;min-width:12px;white-space:pre}
+.ch .tag{position:absolute;top:0;left:0;z-index:1;font:700 13px "Instrument Sans",system-ui,sans-serif;color:#fff;background:#b4400c;border-radius:4px;padding:1px 5px}.ch .tag+.tag{left:34px}
+</style>
+</head>
+<body>
+<section id="login" hidden>
+  <h1 data-band></h1>
+  <p class="by" style="margin-bottom:22px">Kamu siapa?</p>
+  <div id="whoList" style="display:grid;gap:10px"></div>
+  <p class="err" id="loginErr" role="alert"></p>
+</section>
+
+<main id="app" class="wrap" hidden>
+  <header>
+    <h1 data-band></h1>
+    <div class="tools">
+      <button class="link" id="reload">Muat ulang</button>
+      <button class="link" id="out">Ganti orang</button>
+      <button class="btn" id="add">+ Demo baru</button>
+    </div>
+  </header>
+  <div class="banner" id="preview" hidden>
+    <span>Mode pratinjau: isinya contoh, hilang kalau dimuat ulang.</span>
+    <label style="display:inline">Coba sebagai <select id="as"></select></label>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Menu">
+    <button data-tab="songs" aria-current="page">Lagu</button><button data-tab="tasks">Tugas</button><button data-tab="journal">Latihan</button><button data-tab="metro">Metronom</button>
+  </nav>
+  <p class="err" id="status" role="alert"></p>
+  <div class="layout" id="layout">
+    <aside id="side">
+      <nav class="chips" id="filters" aria-label="Saring berdasarkan penulis"></nav>
+      <div id="list"></div>
+    </aside>
+    <section id="song" aria-label="Lagu"></section>
+  </div>
+  <section class="panel sheet" id="tasks" hidden></section>
+  <section class="panel sheet" id="journal" hidden></section>
+  <section class="panel sheet" id="metro" hidden>
+    <h3>Metronom</h3>
+    <p class="big"><span id="bpmShow">90</span> <small>BPM</small></p>
+    <input type="range" id="bpm" min="40" max="220" value="90" aria-label="Tempo">
+    <div class="actions" style="justify-content:center;margin-top:16px"><button class="btn ghost" id="tap">Ketuk tempo</button><button class="btn" id="metroGo">Mulai</button></div>
+    <p class="by" style="text-align:center;margin-top:12px">Ketuk tombol "Ketuk tempo" mengikuti lagu untuk mencari BPM-nya.</p>
+  </section>
+</main>
+
+<div id="player" hidden>
+  <div class="row">
+    <button class="skip" id="prev" aria-label="Sebelumnya">⏮</button>
+    <button class="play" id="toggle" aria-label="Putar atau jeda"></button>
+    <button class="skip" id="next" aria-label="Berikutnya">⏭</button>
+    <div class="info"><div id="nowTitle"></div><div class="by" id="nowBy"></div></div>
+    <span class="time" id="clock" style="align-self:center"></span>
+  </div>
+  <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Geser posisi">
+</div>
+
+<dialog id="dlg">
+  <form id="upload" class="stack">
+    <h3>Demo baru</h3>
+    <label>File audio (maks. 50 MB)<input name="file" type="file" accept="audio/*,.m4a,.mp3,.wav" required></label>
+    <label>Judul<input name="title" maxlength="100" required></label>
+    <label>Versi baru dari (opsional)<select name="parent"></select></label>
+    <fieldset><legend>Ditulis oleh</legend><div class="chips" id="writers"></div></fieldset>
+    <label>Lirik (opsional, satu baris per larik)<textarea name="lyrics" rows="5" maxlength="5000"></textarea></label>
+    <label>Catatan buat band (opsional)<textarea name="note" rows="2" maxlength="1000"></textarea></label>
+    <p class="err" role="alert"></p>
+    <div class="actions"><button type="button" class="link" id="cancel">Batal</button><button class="btn" id="send">Kirim ke band</button></div>
+  </form>
+</dialog>
+
+<script src="config.js"></script>
+<script src="chords.js"></script>
+<script type="module">
+const C = window.BAND_CONFIG || {};
+const live = !!(C.supabaseUrl && C.supabaseKey);
+const $ = s => document.querySelector(s);
+const audio = new Audio();
+let sb, me, members = [], demos = [], suggestions = [], comments = [], filter = null, current = null, selected = null;
+let tasks = [], journals = [];
+const STAGES = ['Ide','Digarap','Siap latihan','Siap manggung'];
+let placing = null, brush = 'C'; // chord placement draft
+let editing = null, drafting = null; // line being suggested on; lyrics being edited
+
+const ICON = {play:'<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>', pause:'<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'};
+// Text is always set as text nodes, never as HTML.
+function el(tag, props = {}, ...kids){
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...kids.filter(k => k != null && k !== false)); return n;
+}
+const who = id => members.find(m => m.user_id === id) || {name:'Seseorang', color:'#cccccc'};
+const fmt = s => isFinite(s) ? `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}` : '0:00';
+const day = d => {
+  const diff = Math.round((new Date().setHours(0,0,0,0) - new Date(d).setHours(0,0,0,0))/864e5);
+  return diff === 0 ? 'Hari ini' : diff === 1 ? 'Kemarin' : new Date(d).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'});
+};
+const writers = d => d.written_by.map(id => who(id).name).join(' & ');
+const visible = () => demos.filter(d => !filter || d.written_by.includes(filter));
+
+function credit(d){
+  const p = el('div',{className:'by'},'Ditulis oleh ');
+  d.written_by.forEach((id,i) => { const b = el('b',{textContent:who(id).name}); b.style.color = who(id).color; p.append(i ? ' & ' : '', b); });
+  return p;
+}
+
+function render(){
+  const f = $('#filters'); f.replaceChildren();
+  [{user_id:null,name:'Semua',color:'#211c16'}, ...members].forEach(m => {
+    const c = el('button',{className:'chip',onclick:()=>{filter=m.user_id;render()}}, el('i'), m.name);
+    c.style.setProperty('--c', m.color); c.setAttribute('aria-pressed', filter === m.user_id); f.append(c);
+  });
+  const list = $('#list'); list.replaceChildren();
+  let last = '';
+  for (const d of visible()){
+    const label = day(d.created_at);
+    if (label !== last) list.append(el('h2',{textContent: last = label}));
+    const open = pending(d).length;
+    const row = el('div',{className:'row-item' + (d.id === selected ? ' sel' : '')},
+      playButton(d),
+      el('button',{className:'open-song',onclick:()=>openSong(d.id)}, el('b',{textContent:d.title}), credit(d), el('span',{className:'by',textContent:d.status})),
+      open ? el('span',{className:'badge',textContent:`${open} saran baru`}) : el('span',{className:'by',textContent:fmt(d.duration)}));
+    row.dataset.id = d.id; row.style.setProperty('--c', who(d.written_by[0]).color);
+    list.append(row);
+  }
+  if (!list.children.length) list.append(el('p',{className:'empty',textContent:'Belum ada demo. Kirim yang pertama.'}));
+  renderSong(); renderTasks(); renderJournal();
+}
+const pending = d => suggestions.filter(s => s.demo_id === d.id && s.status === 'pending');
+const canEdit = d => d.uploaded_by === me || d.written_by.includes(me);
+function playButton(d){
+  const p = el('button',{className:'play',onclick:()=>toggle(d)});
+  p.setAttribute('aria-label','Putar ' + d.title); return p;
+}
+function openSong(id){
+  selected = id; editing = drafting = placing = null;
+  $('#layout').classList.add('open'); render(); scrollTo(0,0);
+}
+// A form that saves, shows its own error, and keeps what was typed if saving fails.
+function miniForm(label, fields, save, cancel){
+  const err = el('p',{className:'err'}), go = el('button',{className:'btn',textContent:label});
+  const form = el('form',{className:'stack'}, ...fields, err,
+    el('div',{className:'actions'}, cancel && el('button',{type:'button',className:'link',textContent:'Batal',onclick:cancel}), go));
+  form.onsubmit = async e => {
+    e.preventDefault(); go.disabled = true;
+    try{ await save(); }catch(x){ err.textContent = "Gagal menyimpan: " + x.message; go.disabled = false; }
+  };
+  return form;
+}
+// A lyric line with each chord sitting above the exact spot it was placed.
+function chordLine(text){
+  const parts = Teori.split(text), box = el('div',{className:'cl' + (parts.some(p => p.chord) ? '' : ' plain')});
+  parts.forEach(p => box.append(el('span',{className:'seg'}, el('b',{textContent:p.chord}), el('span',{textContent:p.text || ' '}))));
+  if (!parts.length) box.append(' ');
+  return box;
+}
+function analysisBox(d){
+  const a = Teori.analyse(d.lyrics.includes('[') ? d.lyrics : String(d.chords).split(/\s+/).map(t => `[${t}]`).join(''), d.song_key);
+  if (!a) return el('p',{className:'by',textContent:'Pasang chord di lirik, nanti nada dasar dan modal interchange-nya muncul di sini.'});
+  const how = a.manual ? 'sesuai isian kalian' : a.sure ? 'perkiraan otomatis' : `kurang yakin, bisa juga ${a.otherName}. Isi "Nada dasar" kalau sudah tahu`;
+  return el('div',{className:'analysis'},
+    el('p',{}, el('b',{textContent:'Kunci: ' + a.keyName}), el('span',{className:'by',textContent:` (${how})`})),
+    el('ul',{}, ...a.chords.map(c => el('li',{className:c.type === 'modal interchange' ? 'hot' : ''},
+      el('b',{textContent:c.chord}), el('span',{textContent:c.roman}), el('span',{textContent:c.note})))));
+}
+// Chord placement: choose a chord, then tap the letter where the change happens.
+function placer(d){
+  const wrap = el('div');
+  const input = el('input',{value:brush,maxLength:12,autocapitalize:'off',oninput:()=>brush=input.value.trim()});
+  input.setAttribute('aria-label','Chord yang mau dipasang');
+  const used = [...new Set([...Teori.extract(placing).map(c => c.name),'C','D','Dm','E','Em','F','G','A','Am','Bb'])].slice(0,14);
+  wrap.append(el('div',{className:'placer'},
+    el('p',{className:'by',textContent:'1. Pilih atau ketik chord. 2. Ketuk huruf tempat chord pindah. Ketuk label chord untuk menghapusnya.'}), input,
+    el('div',{className:'quick'}, ...used.map(n => el('button',{type:'button',className:'chip',textContent:n,onclick:()=>{brush=input.value=n}})))));
+  const err = el('p',{className:'err'});
+  const lines = placing.split('\n');
+  const redraw = () => { placing = lines.join('\n'); renderSong(); };
+  lines.forEach((line,li) => {
+    const row = el('div',{className:'tapline'});
+    // Characters with the chord (if any) that sits before each one.
+    const cells = []; let held = [];
+    Teori.split(line).forEach(p => { if (p.chord) held.push(p.chord); [...p.text].forEach(ch => { cells.push({ch,chords:held}); held = []; }); });
+    cells.push({ch:'+',chords:held,end:true});
+    const save = () => lines[li] = cells.map(c => c.chords.map(x => `[${x}]`).join('') + (c.end ? '' : c.ch)).join('');
+    let word = el('span',{className:'word'});
+    cells.forEach(c => {
+      const tap = el('button',{type:'button',textContent:c.ch,onclick:()=>{
+        if (!Teori.parse(brush)){ err.textContent = `"${brush}" belum dikenali sebagai chord. Contoh: C, Am, F#m7, Bb/D.`; err.scrollIntoView({block:'center'}); return; }
+        c.chords = [brush]; save(); redraw();
+      }});
+      if (c.end) tap.setAttribute('aria-label','Pasang di akhir baris');
+      word.append(el('span',{className:'ch'},
+        ...c.chords.map((name,i) => el('button',{type:'button',className:'tag',textContent:name,onclick:()=>{c.chords.splice(i,1); save(); redraw();}})), tap));
+      if (c.ch === ' '){ row.append(word); word = el('span',{className:'word'}); }
+    });
+    row.append(word); wrap.append(row);
+  });
+  wrap.append(err, miniForm('Simpan chord',[], async()=>{ await saveLyrics(d, placing); placing = null; await sync(); }, ()=>{placing=null;renderSong()}));
+  return wrap;
+}
+function suggestionCard(d, s, lines){
+  const stale = lines[s.line_no] !== s.old_line;
+  const card = el('div',{className:'sugg'},
+    el('div',{className:'by',textContent:`Saran dari ${who(s.author).name}`}),
+    el('del',{}, chordLine(s.old_line)), el('ins',{}, chordLine(s.new_line)),
+    s.reason && el('p',{textContent:s.reason}),
+    stale && el('p',{className:'by',textContent:'Baris aslinya sudah berubah sejak saran ini dibuat.'}),
+    canEdit(d)
+      ? el('div',{className:'actions'},
+          el('button',{className:'link',textContent:'Tetap yang asli',onclick:()=>act(()=>decide(s,false))}),
+          !stale && el('button',{className:'btn',textContent:'Pakai baris ini',onclick:()=>act(()=>decide(s,true))}))
+      : el('p',{className:'by',textContent:'Menunggu keputusan penulis lagu.'}));
+  card.style.setProperty('--c', who(s.author).color); return card;
+}
+function renderSong(){
+  const box = $('#song'); box.replaceChildren();
+  const d = demos.find(x => x.id === selected);
+  if (!d) return box.append(el('p',{className:'empty',textContent:'Pilih demo untuk melihat lirik dan komentarnya.'}));
+  const sheet = el('article',{className:'sheet'});
+  sheet.dataset.id = d.id; sheet.style.setProperty('--c', who(d.written_by[0]).color);
+  const wave = el('div',{className:'wave'}, ...d.peaks.map(p => { const s = el('span'); s.style.height = Math.max(6,p*100)+'%'; return s; }));
+  wave.onclick = e => { const r = wave.getBoundingClientRect(); seekTo(d, (e.clientX-r.left)/r.width); };
+  sheet.append(
+    el('button',{className:'link',id:'back',textContent:'← Semua demo',onclick:()=>$('#layout').classList.remove('open')}),
+    el('div',{className:'sheet-head'}, playButton(d), el('div',{}, el('h3',{textContent:d.title}), credit(d))),
+    wave,
+    el('div',{className:'meta'},
+      el('span',{textContent:`Dikirim ${who(d.uploaded_by).name}, ${day(d.created_at)} ${new Date(d.created_at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}`}),
+      el('span',{textContent:fmt(d.duration)}),
+      d.uploaded_by === me && el('button',{className:'link',textContent:'Hapus demo',onclick:()=>remove(d)})));
+  if (d.note) sheet.append(el('p',{className:'note',textContent:d.note}));
+
+  // Versions: the original plus every demo marked as a new take of it.
+  const root = d.parent_id || d.id;
+  const takes = demos.filter(x => x.id === root || x.parent_id === root).sort((a,b) => a.created_at.localeCompare(b.created_at));
+  if (takes.length > 1) sheet.append(el('div',{className:'section'}, el('h4',{textContent:'Versi'})),
+    el('div',{className:'chips'}, ...takes.map((t,i) => { const c = el('button',{className:'chip',textContent:`V${i+1}: ${t.title}`,onclick:()=>openSong(t.id)}); c.setAttribute('aria-pressed', t.id === d.id); return c; })));
+
+  sheet.append(el('div',{className:'section'}, el('h4',{textContent:'Info lagu'})));
+  const stage = el('select',{}, ...STAGES.map(s => el('option',{value:s,textContent:s,selected:s === d.status})));
+  const key = el('input',{value:d.song_key,maxLength:20,placeholder:'mis. Am'});
+  const tempo = el('input',{type:'number',min:40,max:220,value:d.bpm ?? ''});
+  const chords = el('textarea',{rows:3,value:d.chords,maxLength:2000,placeholder:'Intro: Am F C G'});
+  sheet.append(miniForm('Simpan info',[
+    el('div',{className:'facts'}, el('label',{},'Tahap',stage), el('label',{},'Nada dasar',key), el('label',{},'Tempo (BPM)',tempo)),
+    el('label',{},'Struktur lagu / chord tanpa lirik',chords)], async()=>{
+      await updateRow('demos', d, {status:stage.value, song_key:key.value.trim(), bpm:tempo.value ? Number(tempo.value) : null, chords:chords.value}); await sync();
+    }));
+  if (d.bpm) sheet.append(el('button',{className:'link',textContent:`Buka metronom di ${d.bpm} BPM`,onclick:()=>{setBpm(d.bpm); showTab('metro')}}));
+
+  sheet.append(el('div',{className:'section'}, el('h4',{textContent:'Analisis chord'})), analysisBox(d));
+
+  sheet.append(el('div',{className:'section'}, el('h4',{textContent:'Lirik & chord'}),
+    canEdit(d) && drafting === null && placing === null && d.lyrics && el('button',{className:'btn ghost',textContent:'Pasang chord',onclick:()=>{placing=d.lyrics;editing=null;renderSong()}}),
+    canEdit(d) && drafting === null && placing === null && el('button',{className:'link',textContent:d.lyrics ? 'Ubah lirik' : 'Tambah lirik',onclick:()=>{drafting=d.lyrics;editing=null;renderSong()}})));
+  const lines = d.lyrics ? d.lyrics.split('\n') : [];
+  if (placing !== null){
+    sheet.append(placer(d));
+  } else if (drafting !== null){
+    const t = el('textarea',{rows:Math.max(8,lines.length+2),value:drafting,maxLength:5000,oninput:()=>drafting=t.value});
+    t.setAttribute('aria-label','Lirik');
+    sheet.append(el('p',{className:'by',textContent:'Chord juga bisa diketik langsung dalam kurung siku, misalnya: [C]Bus terakhir [D]melaju'}), miniForm('Simpan lirik',[t], async()=>{ await saveLyrics(d, t.value.replace(/\r/g,'')); drafting=null; await sync(); }, ()=>{drafting=null;renderSong()}));
+  } else {
+    if (!lines.length) sheet.append(el('p',{className:'empty',textContent:'Belum ada lirik.'}));
+    lines.forEach((text,i) => {
+      const here = pending(d).filter(s => s.line_no === i);
+      sheet.append(el('div',{className:'line' + (here.length ? ' flag' : '')},
+        el('span',{className:'n',textContent:i+1}), chordLine(text),
+        text.trim() && el('button',{className:'link',textContent:'Sarankan',onclick:()=>{editing=i;renderSong()}})));
+      here.forEach(s => sheet.append(suggestionCard(d,s,lines)));
+      if (editing === i){
+        const line = el('input',{value:text,required:true,maxLength:300}), why = el('input',{placeholder:'Kenapa? (opsional)',maxLength:300});
+        line.setAttribute('aria-label','Versi barismu'); why.setAttribute('aria-label','Alasan');
+        sheet.append(el('div',{className:'inline'}, miniForm('Kirim saran',[line,why], async()=>{
+          if (!line.value.trim() || line.value === text) throw new Error('ubah dulu barisnya');
+          await addRow('suggestions',{demo_id:d.id,line_no:i,old_line:text,new_line:line.value.trim(),reason:why.value.trim()});
+          editing=null; await sync();
+        }, ()=>{editing=null;renderSong()})));
+      }
+    });
+    // Pending suggestions whose line number no longer exists.
+    pending(d).filter(s => s.line_no >= lines.length).forEach(s => sheet.append(suggestionCard(d,s,lines)));
+  }
+  const done = suggestions.filter(s => s.demo_id === d.id && s.status !== 'pending');
+  if (done.length) sheet.append(el('details',{}, el('summary',{className:'by',textContent:`Riwayat (${done.length})`}),
+    ...done.map(s => el('p',{className:'comment',textContent:`${who(s.author).name}: "${s.old_line}" → "${s.new_line}" (${s.status === 'accepted' ? 'dipakai' : 'ditolak'})`}))));
+
+  sheet.append(el('div',{className:'section'}, el('h4',{textContent:'Komentar'})));
+  comments.filter(c => c.demo_id === d.id).forEach(c => {
+    const name = el('b',{textContent:who(c.author).name + ' '}); name.style.color = who(c.author).color;
+    sheet.append(el('div',{className:'comment'},
+      c.at_seconds != null && el('button',{className:'stamp',textContent:fmt(c.at_seconds),onclick:()=>seekTo(d, c.at_seconds/(d.duration||1))}),
+      name, c.body + ' ',
+      c.author === me && el('button',{className:'link',textContent:'Hapus',onclick:()=>act(()=>deleteComment(c))})));
+  });
+  const body = el('input',{placeholder:'Komentari take ini',required:true,maxLength:1000});
+  body.setAttribute('aria-label','Komentar');
+  const pin = el('input',{type:'checkbox'});
+  sheet.append(miniForm('Kirim',[body, el('label',{style:'display:flex;align-items:center'}, pin, ' Tandai di detik lagu saat ini')], async()=>{
+    if (!body.value.trim()) throw new Error('tulis dulu komentarnya');
+    const at = pin.checked && current?.id === d.id ? audio.currentTime : null;
+    if (pin.checked && at === null) throw new Error('putar dulu lagunya, atau hilangkan centang');
+    await addRow('comments',{demo_id:d.id,body:body.value.trim(),at_seconds:at}); await sync();
+  }));
+  box.append(sheet); paint();
+}
+
+// ---- saving (database when live, memory in preview) ----
+const check = r => { if (r.error) throw r.error; return r; };
+async function addRow(table, row){
+  if (live) return check(await sb.from(table).insert(table === 'tasks' ? row : {...row, author:me}));
+  ({comments,suggestions,tasks,journals})[table].push({...row,id:crypto.randomUUID(),author:me,status:'pending',done:false,created_at:new Date().toISOString()});
+}
+async function saveLyrics(d, text){
+  if (live) return check(await sb.rpc('set_lyrics',{demo:d.id,new_lyrics:text}));
+  d.lyrics = text;
+}
+async function decide(s, accept){
+  if (live) return check(await sb.rpc('decide_suggestion',{suggestion:s.id,accept}));
+  if (accept){ const d = demos.find(x => x.id === s.demo_id), l = d.lyrics.split('\n'); l[s.line_no] = s.new_line; d.lyrics = l.join('\n'); }
+  s.status = accept ? 'accepted' : 'declined';
+}
+async function deleteComment(c){
+  if (live) return check(await sb.from('comments').delete().eq('id',c.id));
+  comments = comments.filter(x => x !== c);
+}
+async function updateRow(table, item, change){
+  if (live) return check(await sb.from(table).update(change).eq('id',item.id));
+  Object.assign(item, change);
+}
+async function deleteRow(table, item){
+  if (live) return check(await sb.from(table).delete().eq('id',item.id));
+  if (table === 'tasks') tasks = tasks.filter(x => x !== item); else journals = journals.filter(x => x !== item);
+}
+
+function renderTasks(){
+  const title = el('input',{required:true,maxLength:200,placeholder:'mis. Bikin bridge'});
+  const whom = el('select',{}, el('option',{value:'',textContent:'Semua'}), ...members.map(m => el('option',{value:m.user_id,textContent:m.name})));
+  const due = el('input',{type:'date'});
+  const sorted = [...tasks].sort((a,b) => a.done - b.done || (a.due || '9999').localeCompare(b.due || '9999'));
+  $('#tasks').replaceChildren(el('h3',{textContent:'Tugas'}),
+    miniForm('Tambah tugas',[el('label',{},'Tugas baru',title), el('div',{className:'facts'}, el('label',{},'Untuk',whom), el('label',{},'Tenggat',due))], async()=>{
+      if (!title.value.trim()) throw new Error('isi dulu tugasnya');
+      await addRow('tasks',{title:title.value.trim(),assignee:whom.value || null,due:due.value || null}); await sync();
+    }),
+    ...(sorted.length ? sorted.map(t => {
+      const box = el('input',{type:'checkbox',checked:t.done,onchange:()=>act(()=>updateRow('tasks',t,{done:box.checked}))});
+      box.setAttribute('aria-label','Selesai: ' + t.title);
+      return el('div',{className:'task' + (t.done ? ' done' : '')}, box,
+        el('div',{}, el('b',{textContent:t.title}), el('p',{className:'by',textContent:(t.assignee ? who(t.assignee).name : 'Semua') + (t.due ? ' · tenggat ' + new Date(t.due + 'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long'}) : '')})),
+        el('button',{className:'link',textContent:'Hapus',onclick:()=>act(()=>deleteRow('tasks',t))}));
+    }) : [el('p',{className:'empty',textContent:'Belum ada tugas.'})]));
+}
+function renderJournal(){
+  const n = new Date(), today = new Date(n - n.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  const date = el('input',{type:'date',required:true,value:today});
+  const good = el('textarea',{rows:2,maxLength:2000}), bad = el('textarea',{rows:2,maxLength:2000}), goal = el('textarea',{rows:2,maxLength:2000});
+  const sorted = [...journals].sort((a,b) => b.date.localeCompare(a.date));
+  $('#journal').replaceChildren(el('h3',{textContent:'Jurnal latihan'}),
+    el('p',{className:'by',textContent:'Isi 5 menit setelah latihan. Sebelum latihan berikutnya, baca target terakhir.'}),
+    miniForm('Simpan catatan',[el('label',{},'Tanggal',date), el('label',{},'Yang sudah bagus',good), el('label',{},'Yang perlu diperbaiki',bad), el('label',{},'Target latihan berikutnya',goal)], async()=>{
+      if (!(good.value + bad.value + goal.value).trim()) throw new Error('isi minimal satu kolom');
+      await addRow('journals',{date:date.value,good:good.value.trim(),bad:bad.value.trim(),goal:goal.value.trim()}); await sync();
+    }),
+    ...sorted.map(j => el('div',{className:'entry'},
+      el('b',{textContent:new Date(j.date + 'T00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'}) + ' · ' + who(j.author).name}),
+      j.good && el('p',{textContent:'Bagus: ' + j.good}), j.bad && el('p',{textContent:'Perbaiki: ' + j.bad}), j.goal && el('p',{textContent:'Target: ' + j.goal}),
+      j.author === me && el('button',{className:'link',textContent:'Hapus',onclick:()=>act(()=>deleteRow('journals',j))}))));
+}
+
+function showTab(name){
+  document.querySelectorAll('#tabs button').forEach(b => b.dataset.tab === name ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
+  $('#layout').hidden = name !== 'songs';
+  ['tasks','journal','metro'].forEach(id => $('#'+id).hidden = id !== name);
+  scrollTo(0,0);
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+// ---- metronome: clicks are scheduled on the audio clock so they stay steady ----
+let clickCtx, clickTimer = null, nextClick = 0, beat = 0, taps = [];
+function setBpm(v){ v = Math.min(220, Math.max(40, Math.round(v))); $('#bpm').value = v; $('#bpmShow').textContent = v; }
+function schedule(){
+  while (nextClick < clickCtx.currentTime + .15){
+    const o = clickCtx.createOscillator(), g = clickCtx.createGain();
+    o.frequency.value = beat++ % 4 ? 900 : 1400;
+    g.gain.setValueAtTime(.4,nextClick); g.gain.exponentialRampToValueAtTime(.001,nextClick+.05);
+    o.connect(g).connect(clickCtx.destination); o.start(nextClick); o.stop(nextClick+.06);
+    nextClick += 60 / Number($('#bpm').value);
+  }
+}
+function metro(on){
+  clearInterval(clickTimer); clickTimer = null;
+  if (on){ audio.pause(); clickCtx ||= new AudioContext(); clickCtx.resume(); beat = 0; nextClick = clickCtx.currentTime + .05; clickTimer = setInterval(schedule,25); }
+  $('#metroGo').textContent = on ? 'Berhenti' : 'Mulai';
+}
+$('#metroGo').onclick = () => metro(!clickTimer);
+$('#bpm').oninput = e => setBpm(e.target.value);
+$('#tap').onclick = () => {
+  const now = performance.now();
+  if (taps.length && now - taps.at(-1) > 2000) taps = [];
+  taps = [...taps, now].slice(-6);
+  if (taps.length > 1) setBpm(60000 * (taps.length-1) / (now - taps[0]));
+};
+
+const sync = async () => live ? refresh() : render();
+async function act(fn){
+  $('#status').textContent = '';
+  try{ await fn(); await sync(); }catch(x){ $('#status').textContent = "Gagal menyimpan: " + x.message; scrollTo(0,0); }
+}
+
+function paint(){
+  const total = isFinite(audio.duration) ? audio.duration : current?.duration || 0;
+  const ratio = total ? audio.currentTime/total : 0;
+  document.querySelectorAll('.row-item, article.sheet').forEach(card => {
+    const on = card.dataset.id === current?.id;
+    card.classList.toggle('on', on);
+    const icon = on && !audio.paused ? 'pause' : 'play';
+    const btn = card.querySelector('.play');
+    if (btn.dataset.icon !== icon){ btn.dataset.icon = icon; btn.innerHTML = ICON[icon]; }
+    const bars = card.querySelectorAll('.wave span');
+    bars.forEach((s,i) => s.classList.toggle('p', on && i/bars.length < ratio));
+  });
+  if (!current) return;
+  $('#toggle').innerHTML = ICON[audio.paused ? 'play' : 'pause'];
+  $('#clock').textContent = `${fmt(audio.currentTime)} / ${fmt(total)}`;
+  $('#seek').value = ratio*1000;
+}
+
+function load(d){
+  current = d; audio.src = d.url;
+  $('#player').hidden = false;
+  $('#player').style.setProperty('--c', who(d.written_by[0]).color);
+  $('#nowTitle').textContent = d.title;
+  $('#nowBy').textContent = 'Ditulis oleh ' + writers(d);
+  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({title:d.title,artist:writers(d),album:C.bandName});
+}
+const start = () => audio.play().catch(() => $('#status').textContent = "Tidak bisa diputar. Muat ulang halaman; kalau masih gagal, mungkin browser ini tidak mendukung jenis filenya.");
+function toggle(d){
+  $('#status').textContent = '';
+  if (current?.id !== d.id){ load(d); start(); }
+  else audio.paused ? start() : audio.pause();
+}
+function seekTo(d, r){
+  if (current?.id !== d.id) load(d);
+  const go = () => audio.currentTime = r * (isFinite(audio.duration) ? audio.duration : d.duration);
+  audio.readyState ? go() : audio.addEventListener('loadedmetadata', go, {once:true});
+  start();
+}
+function step(n){
+  const v = visible(), i = v.findIndex(d => d.id === current?.id);
+  if (v[i+n]) toggle(v[i+n]);
+}
+['timeupdate','play','pause','loadedmetadata'].forEach(e => audio.addEventListener(e, paint));
+audio.addEventListener('ended', () => step(1));
+$('#toggle').onclick = () => current && toggle(current);
+$('#prev').onclick = () => step(-1);
+$('#next').onclick = () => step(1);
+$('#seek').oninput = e => { if (current) audio.currentTime = e.target.value/1000 * (isFinite(audio.duration) ? audio.duration : current.duration); };
+if ('mediaSession' in navigator){
+  navigator.mediaSession.setActionHandler('previoustrack', () => step(-1));
+  navigator.mediaSession.setActionHandler('nexttrack', () => step(1));
+}
+
+// Draw the waveform once, at upload time.
+async function analyse(file){
+  const N = 70;
+  try{
+    const ctx = new AudioContext();
+    const buf = await ctx.decodeAudioData(await file.arrayBuffer()); ctx.close();
+    const data = buf.getChannelData(0), size = Math.floor(data.length/N) || 1;
+    const raw = Array.from({length:N}, (_,i) => { let sum = 0; for (let j=i*size;j<(i+1)*size;j++) sum += (data[j]||0)**2; return Math.sqrt(sum/size); });
+    const max = Math.max(...raw) || 1;
+    return {peaks: raw.map(v => +(v/max).toFixed(2)), duration: buf.duration};
+  }catch{ return {peaks: Array(N).fill(.3), duration: 0}; }
+}
+
+async function refresh(){
+  const [m, d, s, c, t, j] = await Promise.all([
+    sb.from('members').select('*').order('name'),
+    sb.from('demos').select('*').eq('hidden',false).order('created_at',{ascending:false}),
+    sb.from('suggestions').select('*').order('created_at'),
+    sb.from('comments').select('*').order('created_at'),
+    sb.from('tasks').select('*').order('created_at'),
+    sb.from('journals').select('*').order('date')]);
+  [m, d, s, c, t, j].forEach(check);
+  suggestions = s.data; comments = c.data; tasks = t.data; journals = j.data;
+  members = m.data;
+  const paths = d.data.map(x => x.path);
+  const signed = paths.length ? await sb.storage.from('demos').createSignedUrls(paths, 60*60*12) : {data:[]};
+  if (signed.error) throw signed.error;
+  demos = d.data.map(x => ({...x, url: signed.data.find(s => s.path === x.path)?.signedUrl}));
+  render();
+}
+const safeRefresh = () => refresh().catch(e => $('#status').textContent = "Gagal memuat: " + e.message);
+
+async function remove(d){
+  if (!confirm(`Hapus "${d.title}" untuk semua?`)) return;
+  if (live){
+    const r = await sb.from('demos').update({hidden:true}).eq('id', d.id);
+    if (r.error) return $('#status').textContent = "Gagal menghapus: " + r.error.message;
+  }
+  demos = demos.filter(x => x.id !== d.id);
+  if (selected === d.id){ selected = null; $('#layout').classList.remove('open'); }
+  if (current?.id === d.id){ audio.pause(); current = null; $('#player').hidden = true; }
+  render();
+}
+
+$('#reload').onclick = () => { if (live) safeRefresh(); };
+$('#add').onclick = () => {
+  $('#upload').reset(); $('#upload .err').textContent = '';
+  $('#writers').replaceChildren(...members.map(m => {
+    const b = el('button',{type:'button',className:'chip',onclick:()=>b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true')}, el('i'), m.name);
+    b.dataset.id = m.user_id; b.style.setProperty('--c', m.color); b.setAttribute('aria-pressed', m.user_id === me); return b;
+  }));
+  $('#upload').elements.parent.replaceChildren(el('option',{value:'',textContent:'Bukan, ini lagu baru'}), ...demos.filter(d => !d.parent_id).map(d => el('option',{value:d.id,textContent:d.title})));
+  $('#dlg').showModal();
+};
+$('#cancel').onclick = () => $('#dlg').close();
+$('#upload').file.onchange = e => { const f = e.target.files[0], t = $('#upload').elements.title; if (f && !t.value) t.value = f.name.replace(/\.[^.]+$/,'').slice(0,100); };
+$('#upload').onsubmit = async e => {
+  e.preventDefault();
+  const form = e.target, err = form.querySelector('.err'), send = $('#send');
+  const file = form.file.files[0], title = form.elements.title.value.trim();
+  const by = [...document.querySelectorAll('#writers [aria-pressed=true]')].map(b => b.dataset.id);
+  if (!title) return err.textContent = 'Isi judulnya dulu.';
+  if (!by.length) return err.textContent = 'Pilih minimal satu penulis.';
+  if (file.size > 50*1024*1024) return err.textContent = 'File lebih dari 50 MB. Ekspor sebagai MP3 atau M4A.';
+  send.disabled = true; send.textContent = 'Mengirim…'; err.textContent = '';
+  try{
+    const parent = demos.find(d => d.id === form.elements.parent.value);
+    // A new take starts with the original's info and lyrics.
+    const row = {title, written_by:by, parent_id:parent?.id || null, status:parent?.status || STAGES[0], song_key:parent?.song_key || '', bpm:parent?.bpm ?? null, chords:parent?.chords || '', note:form.note.value.trim(), lyrics:form.lyrics.value.replace(/\r/g,'').trim() || parent?.lyrics || '', ...await analyse(file)};
+    if (live){
+      const ext = (file.name.split('.').pop() || '').replace(/[^a-z0-9]/gi,'').toLowerCase() || 'audio';
+      row.path = `${me}/${crypto.randomUUID()}.${ext}`;
+      row.uploaded_by = me;
+      const up = await sb.storage.from('demos').upload(row.path, file, {contentType: file.type || 'audio/mpeg'});
+      if (up.error) throw up.error;
+      const ins = await sb.from('demos').insert(row);
+      if (ins.error){ await sb.storage.from('demos').remove([row.path]); throw ins.error; }
+      await refresh();
+    } else {
+      demos.unshift({...row, id:crypto.randomUUID(), uploaded_by:me, created_at:new Date().toISOString(), url:URL.createObjectURL(file)});
+      render();
+    }
+    $('#dlg').close();
+  }catch(x){ err.textContent = "Gagal mengirim: " + x.message; }
+  finally{ send.disabled = false; send.textContent = 'Kirim ke band'; }
+};
+
+// ---- preview mode: little synthesized loops ----
+function tone(notes){
+  const rate = 8000, len = rate*8, b = new ArrayBuffer(44+len*2), v = new DataView(b);
+  const str = (o,s) => [...s].forEach((c,i) => v.setUint8(o+i, c.charCodeAt(0)));
+  str(0,'RIFF'); v.setUint32(4,36+len*2,true); str(8,'WAVEfmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,rate,true); v.setUint32(28,rate*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); str(36,'data'); v.setUint32(40,len*2,true);
+  for (let i=0;i<len;i++){ const t=i/rate, k=Math.floor(t*2), env=Math.exp(-(t*2%1)*3)*(.4+.6*Math.abs(Math.sin(t*.9)));
+    v.setInt16(44+i*2, Math.sin(2*Math.PI*notes[k%notes.length]*t)*env*9000, true); }
+  return new Blob([b],{type:'audio/wav'});
+}
+async function previewData(){
+  members = [{user_id:'y',name:'Yusuf',color:'#c2410c'},{user_id:'a',name:'Ari',color:'#0f766e'},{user_id:'d',name:'Dian',color:'#6d28d9'}];
+  me = 'y';
+  const samples = [
+    ['Contoh: Bus malam',['y'],'Ide verse. Masih butuh bridge.',[220,262,330,262],0,'[C]Bus terakhir me[G]laju pelan\n[Am]Kuhitung lampu se[F]panjang jalan\n[C]Di kaca berembun kutulis [G]namamu\n[Fm]Hilang sebelum ti[C]kungan itu'],
+    ['Contoh: Reff hujan',['a','d'],'',[294,370,440,370],0,'Biar hujan, biarlah turun\nAku tak lagi berlari'],
+    ['Contoh: Lagu pelan',['d'],'Coba dibuat half-time?',[196,247,294,392],1,'']];
+  demos = await Promise.all(samples.map(async ([title,written_by,note,notes,ago,lyrics],i) => {
+    const blob = tone(notes);
+    return {id:'s'+i,title,written_by,note,lyrics,uploaded_by:written_by[0],status:STAGES[[1,0,0][i]],song_key:'',bpm:i?null:92,chords:'',parent_id:null,created_at:new Date(Date.now()-ago*864e5-i*6e4).toISOString(),url:URL.createObjectURL(blob),...await analyse(blob)};
+  }));
+  suggestions = [{id:'g1',demo_id:'s0',line_no:3,old_line:'[Fm]Hilang sebelum ti[C]kungan itu',new_line:'[Fm]Memudar sebelum aku [C]sampai padamu',reason:'Lebih terasa rindunya.',author:'a',status:'pending'}];
+  comments = [{id:'c1',demo_id:'s0',body:'Suka naiknya di bagian ini.',at_seconds:3,author:'d'}];
+  tasks = [{id:'t1',title:'Contoh: bikin bridge Bus malam',assignee:'y',due:null,done:false,created_at:''}];
+  journals = [{id:'j1',date:new Date().toISOString().slice(0,10),good:'Reff sudah kompak.',bad:'Tempo makin cepat di akhir.',goal:'Latihan pakai metronom.',author:'a'}];
+  selected = 's0';
+}
+
+// ---- boot ----
+document.querySelectorAll('[data-band]').forEach(n => n.textContent = C.bandName || 'Demo Room');
+document.title = 'Demo ' + (C.bandName || 'Band');
+if (!live){
+  $('#preview').hidden = false; $('#out').hidden = true; $('#reload').hidden = true; $('#app').hidden = false;
+  await previewData(); render();
+  $('#as').replaceChildren(...members.map(m => el('option',{value:m.user_id,textContent:m.name})));
+  $('#as').onchange = e => { me = e.target.value; editing = drafting = placing = null; render(); };
+} else {
+  const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm');
+  sb = createClient(C.supabaseUrl, C.supabaseKey);
+  const KEY = 'canti-saya';
+  const remember = v => { try{ v ? localStorage.setItem(KEY,v) : localStorage.removeItem(KEY); }catch{} };
+  const enter = async id => {
+    me = id; remember(id); $('#login').hidden = true; $('#app').hidden = false;
+    await safeRefresh();
+  };
+  const choose = async () => {
+    $('#app').hidden = true; $('#login').hidden = false; $('#loginErr').textContent = '';
+    const r = await sb.from('members').select('*').order('name');
+    if (r.error) return $('#loginErr').textContent = 'Gagal tersambung: ' + r.error.message;
+    members = r.data;
+    $('#whoList').replaceChildren(...members.map(m => el('button',{className:'btn',textContent:m.name,onclick:()=>enter(m.user_id)})));
+  };
+  $('#out').onclick = () => {
+    remember(null); me = null; selected = editing = drafting = placing = current = null; audio.pause(); metro(false); showTab('songs');
+    $('#player').hidden = true; $('#layout').classList.remove('open'); choose();
+  };
+  let saved = null; try{ saved = localStorage.getItem(KEY); }catch{}
+  saved ? enter(saved) : choose();
+  // Pick up friends' new demos when you come back to the tab.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && me && audio.paused && editing === null && drafting === null && placing === null && !document.activeElement.matches('input,textarea,select') && !$('#layout').hidden) safeRefresh(); });
+}
+</script>
+</body>
+</html>
